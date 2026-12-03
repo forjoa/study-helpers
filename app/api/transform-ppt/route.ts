@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import PizZip from 'pizzip'
-import { DOMParser } from 'xmldom'
+import { DOMParser } from '@xmldom/xmldom'
 
 // types
 type Shape = {

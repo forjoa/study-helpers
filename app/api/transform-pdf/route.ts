@@ -68,7 +68,7 @@ async function pdfBufferToMarkdown(buffer: Buffer): Promise<string> {
     const pdfParser = new PDFParser()
 
     pdfParser.on('pdfParser_dataError', (errData) => {
-      reject(errData.parserError)
+      reject(errData instanceof Error ? errData : errData.parserError)
     })
 
     pdfParser.on('pdfParser_dataReady', (pdfData) => {
