@@ -30,7 +30,12 @@ export async function POST(req: NextRequest) {
     markdownStore.set(id, markdown)
 
     // Redireccionar a la página de preview (o a donde desees)
-    return NextResponse.redirect(new URL(`/preview?type=pdf&id=${id}`, req.url))
+    const previewUrl = `/preview?type=pdf&id=${id}`
+    // The upload form asks for JSON so the browser keeps its own copy (see lib/preview-store.ts)
+    if (req.headers.get('accept')?.includes('application/json')) {
+      return NextResponse.json({ id, markdown, previewUrl })
+    }
+    return NextResponse.redirect(new URL(previewUrl, req.url))
   } catch (error) {
     return NextResponse.json(
       { error: `Error interno del servidor: ${error}` },

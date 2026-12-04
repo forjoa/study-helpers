@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { loadMarkdown } from '@/lib/preview-store'
 
 export default function MarkdownPreview() {
     const [markdown, setMarkdown] = useState('Loading...')
@@ -13,8 +14,12 @@ export default function MarkdownPreview() {
 
     useEffect(() => {
         if (id) {
-            // know type file
-            // get method to get the markdown
+            // This tab's copy first: the server copy lives in one instance's memory
+            const saved = loadMarkdown(id)
+            if (saved !== null) {
+                setMarkdown(saved || 'No content available')
+                return
+            }
             fetch(`/api/transform-${type}?id=${id}`)
                 .then((res) => res.json())
                 .then((data) => setMarkdown(data.markdown || 'No content available'))

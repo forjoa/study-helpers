@@ -2,6 +2,7 @@
 
 import { Upload } from 'lucide-react'
 import { useState, FormEvent } from 'react'
+import { saveMarkdown } from '@/lib/preview-store'
 
 export default function PptMarkdown() {
   const [loading, setLoading] = useState(false)
@@ -12,18 +13,20 @@ export default function PptMarkdown() {
 
     const formData = new FormData(e.currentTarget)
 
-    const res = await fetch('/api/transform-ppt', {
-      method: 'POST',
-      body: formData,
-    })
-
-    if (res.redirected) {
-      window.location.href = res.url
-    } else {
+    try {
+      const res = await fetch('/api/transform-ppt', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: formData,
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { id, markdown, previewUrl } = await res.json()
+      saveMarkdown(id, markdown)
+      window.location.href = previewUrl
+    } catch {
       alert('Error uploading file')
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (
